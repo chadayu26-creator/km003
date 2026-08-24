@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>ระบบเอกสารออนไลน์</title>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+
+    :root {
+      --primary: #1687f8;
+      --primary-dark: #0873dc;
+      --background: #f4f8fd;
+      --card: #ffffff;
+      --border: #d7eafd;
+      --text: #34495e;
+      --text-light: #8193a5;
+      --folder-line: #42a5f5;
+      --shadow: 0 7px 24px rgba(40,115,180,.10);
+      --shadow-hover: 0 10px 28px rgba(40,115,180,.16);
+    }
+
+
+    * {
+      box-sizing: border-box;
+    }
+
+
+    body {
+      margin: 0;
+      padding: 0;
+
+      font-family: 'Kanit', sans-serif;
+
+      background:
+        linear-gradient(
+          180deg,
+          #f8fbff 0%,
+          #f1f6fc 100%
+        );
+
+      color: var(--text);
+
+      min-height: 100vh;
+    }
+
+
+    /* =====================================================
+       LOADING
+    ===================================================== */
+
+    #loadingScreen {
+
+      position: fixed;
+
+      inset: 0;
+
+      background: #f4f8fd;
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+      justify-content: center;
+
+      z-index: 9999;
+
+      color: var(--primary);
+
+      font-size: 17px;
+
+      font-weight: 500;
+
+    }
+
+
+    .loader {
+
+      width: 44px;
+      height: 44px;
+
+      margin-bottom: 15px;
+
+      border: 5px solid #dceeff;
+
+      border-top-color: var(--primary);
+
+      border-radius: 50%;
+
+      animation: spin .8s linear infinite;
+
+    }
+
+
+    @keyframes spin {
+
+      to {
+        transform: rotate(360deg);
+      }
+
+    }
+
+
+    /* =====================================================
+       MAIN
+    ===================================================== */
+
+    .main-container {
+
+      width: 100%;
+
+      max-width: 1200px;
+
+      margin: 0 auto;
+
+      padding: 35px 24px 60px;
+
+    }
+
+
+    /* =====================================================
+       SEARCH
+    ===================================================== */
+
+    .toolbar {
+
+      background: #ffffff;
+
+      border: 1px solid #dcebf8;
+
+      border-radius: 16px;
+
+      padding: 12px;
+
+      margin-bottom: 22px;
+
+      box-shadow: var(--shadow);
+
+    }
+
+
+    .search-wrapper {
+
+      position: relative;
+
+    }
+
+
+    .search-icon {
+
+      position: absolute;
+
+      left: 17px;
+      top: 50%;
+
+      transform: translateY(-50%);
+
+      font-size: 18px;
+
+      pointer-events: none;
+
+    }
+
+
+    #searchInput {
+
+      width: 100%;
+
+      height: 50px;
+
+      padding: 0 18px 0 50px;
+
+      border: 1px solid #d8e7f5;
+
+      border-radius: 11px;
+
+      outline: none;
+
+      background: #f8fbff;
+
+      color: #34495e;
+
+      font-family: 'Kanit', sans-serif;
+
+      font-size: 14px;
+
+      transition: .2s;
+
+    }
+
+
+    #searchInput:focus {
+
+      background: #ffffff;
+
+      border-color: var(--primary);
+
+      box-shadow:
+        0 0 0 3px
+        rgba(22,135,248,.08);
+
+    }
+
+
+    /* =====================================================
+       SUMMARY
+    ===================================================== */
+
+    .summary {
+
+      display: flex;
+
+      justify-content: space-between;
+
+      align-items: center;
+
+      gap: 12px;
+
+      margin: 0 5px 16px;
+
+    }
+
+
+    .summary-left {
+
+      color: #71869a;
+
+      font-size: 13px;
+
+    }
+
+
+    .summary-right {
+
+      display: flex;
+
+      gap: 8px;
+
+    }
+
+
+    .counter {
+
+      background: #ffffff;
+
+      border: 1px solid #dcebf8;
+
+      border-radius: 30px;
+
+      padding: 6px 13px;
+
+      color: #4f799d;
+
+      font-size: 12px;
+
+    }
+
+
+    /* =====================================================
+       ONE COLUMN
+    ===================================================== */
+
+    #folder-structure {
+
+      display: grid;
+
+      grid-template-columns: 1fr;
+
+      gap: 12px;
+
+    }
+
+
+    /* =====================================================
+       MAIN FOLDER
+    ===================================================== */
+
+    .folder-card {
+
+      width: 100%;
+
+      background: #ffffff;
+
+      border: 1px solid var(--border);
+
+      border-radius: 15px;
+
+      overflow: hidden;
+
+      box-shadow: var(--shadow);
+
+      transition:
+        box-shadow .2s ease,
+        transform .2s ease;
+
+    }
+
+
+    .folder-card:hover {
+
+      box-shadow: var(--shadow-hover);
+
+    }
+
+
+    .folder-row {
+
+      min-height: 72px;
+
+      padding: 14px 22px;
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 14px;
+
+      cursor: pointer;
+
+      user-select: none;
+
+      transition: .2s;
+
+    }
+
+
+    .folder-row:hover {
+
+      background: #f8fcff;
+
+    }
+
+
+    .main-folder-icon {
+
+      width: 42px;
+      height: 42px;
+
+      display: flex;
+
+      align-items: center;
+      justify-content: center;
+
+      background: #fff7e6;
+
+      border-radius: 11px;
+
+      font-size: 22px;
+
+      flex-shrink: 0;
+
+    }
+
+
+    .folder-info {
+
+      flex: 1;
+
+      min-width: 0;
+
+    }
+
+
+    .folder-name {
+
+      color: var(--primary);
+
+      font-size: 17px;
+
+      font-weight: 500;
+
+      line-height: 1.4;
+
+      word-break: break-word;
+
+    }
+
+
+    .folder-subtitle {
+
+      margin-top: 3px;
+
+      color: #9aa9b7;
+
+      font-size: 11px;
+
+    }
+
+
+    .file-count {
+
+      padding: 6px 12px;
+
+      background: #f1f8ff;
+
+      border: 1px solid #ddebfa;
+
+      border-radius: 30px;
+
+      color: #5383aa;
+
+      font-size: 11px;
+
+      white-space: nowrap;
+
+    }
+
+
+    .main-arrow {
+
+      color: #8aa6bd;
+
+      font-size: 13px;
+
+      transition: transform .25s ease;
+
+      margin-left: 4px;
+
+    }
+
+
+    .main-arrow.open {
+
+      transform: rotate(90deg);
+
+    }
+
+
+    /* =====================================================
+       MAIN CONTENT
+       เริ่มต้นซ่อน
+    ===================================================== */
+
+    .main-folder-content {
+
+      display: none;
+
+      border-top: 1px solid #eaf2f9;
+
+      padding: 12px 20px 20px;
+
+      background: #fcfeff;
+
+    }
+
+
+    .main-folder-content.open {
+
+      display: block;
+
+    }
+
+
+    /* =====================================================
+       TREE
+    ===================================================== */
+
+    .folder-tree {
+
+      position: relative;
+
+    }
+
+
+    /* =====================================================
+       SUB FOLDER
+    ===================================================== */
+
+    .tree-folder {
+
+      position: relative;
+
+      margin-top: 7px;
+
+      padding-left: 22px;
+
+    }
+
+
+    .tree-folder::before {
+
+      content: '';
+
+      position: absolute;
+
+      left: 7px;
+
+      top: 0;
+      bottom: 0;
+
+      width: 2px;
+
+      background: #d9ecfc;
+
+      border-radius: 3px;
+
+    }
+
+
+    .tree-folder-row {
+
+      min-height: 46px;
+
+      padding: 7px 10px;
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 10px;
+
+      border-bottom: 1px solid #e6f0f8;
+
+      border-radius: 8px;
+
+      cursor: pointer;
+
+      transition: .2s;
+
+      user-select: none;
+
+    }
+
+
+    .tree-folder-row:hover {
+
+      background: #f1f8ff;
+
+      padding-left: 15px;
+
+    }
+
+
+    .tree-folder-icon {
+
+      font-size: 19px;
+
+      flex-shrink: 0;
+
+    }
+
+
+    .tree-folder-name {
+
+      flex: 1;
+
+      color: #268ee7;
+
+      font-size: 14px;
+
+      font-weight: 400;
+
+      word-break: break-word;
+
+    }
+
+
+    .tree-file-count {
+
+      padding: 4px 8px;
+
+      border-radius: 20px;
+
+      background: #edf7ff;
+
+      color: #6c8fa9;
+
+      font-size: 10px;
+
+      white-space: nowrap;
+
+    }
+
+
+    .file-arrow {
+
+      color: #92a9bb;
+
+      font-size: 11px;
+
+      transition: transform .2s;
+
+    }
+
+
+    .file-arrow.open {
+
+      transform: rotate(90deg);
+
+    }
+
+
+    /* =====================================================
+       ลูกของ Subfolder
+       โฟลเดอร์แสดงตลอด
+    ===================================================== */
+
+    .tree-children {
+
+      display: block;
+
+    }
+
+
+    /* =====================================================
+       FILE LIST
+       ซ่อนไว้ก่อน
+    ===================================================== */
+
+    .tree-files {
+
+      display: none;
+
+      margin: 4px 0 6px 16px;
+
+    }
+
+
+    .tree-files.open {
+
+      display: block;
+
+    }
+
+
+    /* =====================================================
+       FILE
+    ===================================================== */
+
+    .file-row {
+
+      min-height: 38px;
+
+      padding: 6px 10px;
+
+      margin-top: 3px;
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 9px;
+
+      border-radius: 7px;
+
+      transition: .2s;
+
+    }
+
+
+    .file-row:hover {
+
+      background: #eef7ff;
+
+      transform: translateX(3px);
+
+    }
+
+
+    .file-icon {
+
+      font-size: 14px;
+
+      flex-shrink: 0;
+
+    }
+
+
+    .file-row a {
+
+      flex: 1;
+
+      color: #53687a;
+
+      text-decoration: none;
+
+      font-size: 12px;
+
+      word-break: break-word;
+
+    }
+
+
+    .file-row:hover a {
+
+      color: #147dd0;
+
+    }
+
+
+    .external {
+
+      color: #99acbc;
+
+      font-size: 11px;
+
+    }
+
+
+    .empty-folder {
+
+      margin: 7px 0 4px 15px;
+
+      padding: 7px 10px;
+
+      color: #9eacb8;
+
+      font-size: 11px;
+
+    }
+
+
+    /* =====================================================
+       MAIN DIRECT FILES
+    ===================================================== */
+
+    .direct-files-title {
+
+      margin: 10px 0 4px;
+
+      padding: 6px 10px;
+
+      color: #7c91a4;
+
+      font-size: 11px;
+
+    }
+
+
+    /* =====================================================
+       NO RESULT
+    ===================================================== */
+
+    #noResult {
+
+      display: none;
+
+      background: #ffffff;
+
+      border: 1px solid #dcebf8;
+
+      border-radius: 15px;
+
+      padding: 40px;
+
+      text-align: center;
+
+      color: #8296a8;
+
+      box-shadow: var(--shadow);
+
+    }
+
+
+    /* =====================================================
+       ERROR
+    ===================================================== */
+
+    .error-box {
+
+      padding: 35px;
+
+      background: #ffffff;
+
+      border: 1px solid #ffcdd2;
+
+      border-radius: 15px;
+
+      color: #d32f2f;
+
+      text-align: center;
+
+    }
+
+
+    .reload-button {
+
+      margin-top: 15px;
+
+      border: 0;
+
+      background: var(--primary);
+
+      color: #ffffff;
+
+      border-radius: 9px;
+
+      padding: 10px 20px;
+
+      font-family: 'Kanit', sans-serif;
+
+      cursor: pointer;
+
+    }
+
+
+    /* =====================================================
+       MOBILE
+    ===================================================== */
+
+    @media (max-width: 650px) {
+
+      .main-container {
+
+        padding: 18px 12px 35px;
+
+      }
+
+
+      .summary {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+      }
+
+
+      .folder-row {
+
+        padding: 12px 14px;
+
+        gap: 9px;
+
+      }
+
+
+      .main-folder-icon {
+
+        width: 38px;
+        height: 38px;
+
+        font-size: 20px;
+
+      }
+
+
+      .folder-name {
+
+        font-size: 14px;
+
+      }
+
+
+      .folder-subtitle {
+
+        display: none;
+
+      }
+
+
+      .file-count {
+
+        font-size: 9px;
+
+        padding: 5px 7px;
+
+      }
+
+
+      .main-folder-content {
+
+        padding: 8px 8px 15px;
+
+      }
+
+
+      .tree-folder {
+
+        padding-left: 15px;
+
+      }
+
+
+      .tree-folder::before {
+
+        left: 4px;
+
+      }
+
+
+      .tree-folder-name {
+
+        font-size: 12px;
+
+      }
+
+
+      .tree-file-count {
+
+        font-size: 9px;
+
+      }
+
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+
+  <!-- Loading -->
+
+  <div id="loadingScreen">
+
+    <div class="loader"></div>
+
+    <div>
+      กำลังโหลดข้อมูล...
+    </div>
+
+  </div>
+
+
+
+  <main class="main-container">
+
+
+    <!-- Search -->
+
+    <div class="toolbar">
+
+      <div class="search-wrapper">
+
+        <span class="search-icon">
+          🔎
+        </span>
+
+
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="ค้นหาโฟลเดอร์หรือเอกสาร..."
+          autocomplete="off"
+        >
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Summary -->
+
+    <div class="summary">
+
+      <div class="summary-left">
+
+        คลิกโฟลเดอร์หลักเพื่อแสดงโฟลเดอร์ย่อยทั้งหมด
+
+      </div>
+
+
+      <div class="summary-right">
+
+        <div class="counter">
+
+          📁
+          <span id="folderCount">
+            0
+          </span>
+          หมวด
+
+        </div>
+
+
+        <div class="counter">
+
+          📄
+          <span id="fileCount">
+            0
+          </span>
+          ไฟล์
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <div id="folder-structure"></div>
+
+
+    <div id="noResult">
+
+      🔎 ไม่พบข้อมูลที่ค้นหา
+
+    </div>
+
+
+  </main>
+
+
+
+  <script>
+
+
+    /* =====================================================
+       API URL
+       ใส่ URL ของคุณเรียบร้อยแล้ว
+    ===================================================== */
+
+    const API_URL =
+      'https://script.google.com/macros/s/AKfycbyKyQkZ32kc7iaqQlbq0oAsT4NzEJ5naBBKdEpx2yIiUV52pvvaAiiYg2ACSKdn77Faig/exec';
+
+
+
+    let folderData = null;
+
+
+
+    /* =====================================================
+       START
+    ===================================================== */
+
+    document.addEventListener(
+      'DOMContentLoaded',
+      function () {
+
+        loadFolderStructure();
+
+
+        document
+          .getElementById(
+            'searchInput'
+          )
+          .addEventListener(
+            'input',
+            searchFolders
+          );
+
+      }
+    );
+
+
+
+    /* =====================================================
+       LOAD JSONP
+    ===================================================== */
+
+    function loadFolderStructure() {
+
+
+      const script =
+        document.createElement(
+          'script'
+        );
+
+
+      script.id =
+        'folderApiScript';
+
+
+      const separator =
+        API_URL.includes('?')
+          ? '&'
+          : '?';
+
+
+      script.src =
+        API_URL +
+        separator +
+        'callback=receiveFolderData' +
+        '&t=' +
+        Date.now();
+
+
+      script.async =
+        true;
+
+
+      script.onerror =
+        function () {
+
+          handleError(
+            'ไม่สามารถเชื่อมต่อ Google Apps Script ได้'
+          );
+
+        };
+
+
+      document.body.appendChild(
+        script
+      );
+
+
+      window.loadingTimeout =
+        setTimeout(
+          function () {
+
+            handleError(
+              'โหลดข้อมูลนานเกินไป กรุณาลองใหม่อีกครั้ง'
+            );
+
+          },
+          30000
+        );
+
+    }
+
+
+
+    /* =====================================================
+       RECEIVE
+    ===================================================== */
+
+    function receiveFolderData(
+      response
+    ) {
+
+
+      clearTimeout(
+        window.loadingTimeout
+      );
+
+
+      const script =
+        document.getElementById(
+          'folderApiScript'
+        );
+
+
+      if (script) {
+
+        script.remove();
+
+      }
+
+
+      if (
+        !response ||
+        response.success !== true
+      ) {
+
+        handleError(
+          response &&
+          response.message
+
+            ? response.message
+
+            : 'ไม่สามารถโหลดข้อมูลได้'
+        );
+
+        return;
+
+      }
+
+
+      folderData =
+        response.data;
+
+
+      renderMainFolders(
+        folderData
+      );
+
+
+      updateSummary(
+        folderData
+      );
+
+
+      document
+        .getElementById(
+          'loadingScreen'
+        )
+        .style.display =
+        'none';
+
+    }
+
+
+
+    /* =====================================================
+       RENDER MAIN FOLDERS
+    ===================================================== */
+
+    function renderMainFolders(
+      data
+    ) {
+
+
+      const container =
+        document.getElementById(
+          'folder-structure'
+        );
+
+
+      container.innerHTML =
+        '';
+
+
+      if (
+        !data ||
+        !Array.isArray(
+          data.subfolders
+        )
+      ) {
+
+        handleError(
+          'รูปแบบข้อมูลไม่ถูกต้อง'
+        );
+
+        return;
+
+      }
+
+
+      data.subfolders.forEach(
+        function (folder) {
+
+
+          const totalFiles =
+            countFilesOnly(
+              folder
+            );
+
+
+          const totalSubfolders =
+            countFoldersOnly(
+              folder
+            );
+
+
+          container.insertAdjacentHTML(
+
+            'beforeend',
+
+            `
+
+            <div
+              class="folder-card"
+              data-search="${escapeAttribute(
+                collectSearchText(
+                  folder
+                )
+              )}"
+            >
+
+
+              <div
+                class="folder-row"
+                onclick="toggleMainFolder(this)"
+              >
+
+
+                <div class="main-folder-icon">
+
+                  📁
+
+                </div>
+
+
+                <div class="folder-info">
+
+
+                  <div class="folder-name">
+
+                    ${escapeHtml(
+                      folder.folderName
+                    )}
+
+                  </div>
+
+
+                  <div class="folder-subtitle">
+
+                    ${totalSubfolders}
+                    โฟลเดอร์ย่อย
+
+                  </div>
+
+
+                </div>
+
+
+                <div class="file-count">
+
+                  📄
+                  ${totalFiles}
+                  ไฟล์
+
+                </div>
+
+
+                <span class="main-arrow">
+
+                  ▶
+
+                </span>
+
+
+              </div>
+
+
+              <div class="main-folder-content">
+
+                ${generateAllFolders(
+                  folder
+                )}
+
+              </div>
+
+
+            </div>
+
+            `
+
+          );
+
+        }
+      );
+
+    }
+
+
+
+    /* =====================================================
+       CLICK MAIN FOLDER
+
+       คลิกครั้งเดียว
+       -> แสดงโฟลเดอร์ย่อยทั้งหมดทุกระดับ
+    ===================================================== */
+
+    function toggleMainFolder(
+      row
+    ) {
+
+
+      const content =
+        row.nextElementSibling;
+
+
+      const arrow =
+        row.querySelector(
+          '.main-arrow'
+        );
+
+
+      const isOpen =
+        content.classList.contains(
+          'open'
+        );
+
+
+      if (isOpen) {
+
+
+        content.classList.remove(
+          'open'
+        );
+
+
+        arrow.classList.remove(
+          'open'
+        );
+
+
+      } else {
+
+
+        content.classList.add(
+          'open'
+        );
+
+
+        arrow.classList.add(
+          'open'
+        );
+
+      }
+
+    }
+
+
+
+    /* =====================================================
+       GENERATE ALL FOLDERS
+
+       จุดสำคัญ:
+       โฟลเดอร์ทุกระดับจะสร้างออกมาทั้งหมดทันที
+    ===================================================== */
+
+    function generateAllFolders(
+      folder
+    ) {
+
+
+      let html = '';
+
+
+      /*
+        ไฟล์ที่อยู่ใน Main folder โดยตรง
+      */
+
+      if (
+        Array.isArray(
+          folder.files
+        )
+        &&
+        folder.files.length > 0
+      ) {
+
+
+        html += `
+
+          <div class="direct-files-title">
+
+            📄 ไฟล์ในโฟลเดอร์หลัก
+
+          </div>
+
+        `;
+
+
+        folder.files.forEach(
+          function (file) {
+
+            html +=
+              generateFileRow(
+                file
+              );
+
+          }
+        );
+
+      }
+
+
+
+      /*
+        แสดง Subfolder ทุกระดับ
+      */
+
+      if (
+        Array.isArray(
+          folder.subfolders
+        )
+      ) {
+
+
+        folder.subfolders.forEach(
+          function (subfolder) {
+
+
+            html +=
+              generateTreeFolder(
+                subfolder
+              );
+
+          }
+        );
+
+      }
+
+
+
+      if (!html) {
+
+        html = `
+
+          <div class="empty-folder">
+
+            ไม่มีโฟลเดอร์หรือไฟล์
+
+          </div>
+
+        `;
+
+      }
+
+
+      return `
+
+        <div class="folder-tree">
+
+          ${html}
+
+        </div>
+
+      `;
+
+    }
+
+
+
+    /* =====================================================
+       RECURSIVE TREE
+
+       แสดงโฟลเดอร์ลูกทั้งหมดโดยอัตโนมัติ
+    ===================================================== */
+
+    function generateTreeFolder(
+      folder
+    ) {
+
+
+      const directFiles =
+        Array.isArray(
+          folder.files
+        )
+          ? folder.files.length
+          : 0;
+
+
+      const totalFiles =
+        countFilesOnly(
+          folder
+        );
+
+
+      let filesHtml =
+        '';
+
+
+      /*
+        ไฟล์ของ Folder นี้
+        ซ่อนไว้ก่อน
+        กดชื่อ Folder แล้วจึงแสดง
+      */
+
+      if (
+        Array.isArray(
+          folder.files
+        )
+        &&
+        folder.files.length > 0
+      ) {
+
+
+        folder.files.forEach(
+          function (file) {
+
+            filesHtml +=
+              generateFileRow(
+                file
+              );
+
+          }
+        );
+
+
+      } else {
+
+
+        filesHtml = `
+
+          <div class="empty-folder">
+
+            ไม่มีไฟล์ในโฟลเดอร์นี้
+
+          </div>
+
+        `;
+
+      }
+
+
+
+      /*
+        ลูก Folder
+
+        แสดงเลย ไม่ต้องกดเปิด
+      */
+
+      let childFolders =
+        '';
+
+
+      if (
+        Array.isArray(
+          folder.subfolders
+        )
+      ) {
+
+
+        folder.subfolders.forEach(
+          function (child) {
+
+            childFolders +=
+              generateTreeFolder(
+                child
+              );
+
+          }
+        );
+
+      }
+
+
+
+      return `
+
+        <div class="tree-folder">
+
+
+          <div
+            class="tree-folder-row"
+            onclick="toggleFolderFiles(this)"
+          >
+
+
+            <span class="tree-folder-icon">
+
+              📁
+
+            </span>
+
+
+            <span class="tree-folder-name">
+
+              ${escapeHtml(
+                folder.folderName
+              )}
+
+            </span>
+
+
+            <span class="tree-file-count">
+
+              ${totalFiles} ไฟล์
+
+            </span>
+
+
+            <span class="file-arrow">
+
+              ▶
+
+            </span>
+
+
+          </div>
+
+
+          <div class="tree-files">
+
+            ${filesHtml}
+
+          </div>
+
+
+          <div class="tree-children">
+
+            ${childFolders}
+
+          </div>
+
+
+        </div>
+
+      `;
+
+    }
+
+
+
+    /* =====================================================
+       CLICK SUBFOLDER
+       แสดงเฉพาะไฟล์ของ Folder นั้น
+    ===================================================== */
+
+    function toggleFolderFiles(
+      row
+    ) {
+
+
+      const files =
+        row.nextElementSibling;
+
+
+      const arrow =
+        row.querySelector(
+          '.file-arrow'
+        );
+
+
+      if (!files) {
+        return;
+      }
+
+
+      const open =
+        files.classList.contains(
+          'open'
+        );
+
+
+      if (open) {
+
+
+        files.classList.remove(
+          'open'
+        );
+
+
+        if (arrow) {
+
+          arrow.classList.remove(
+            'open'
+          );
+
+        }
+
+
+      } else {
+
+
+        files.classList.add(
+          'open'
+        );
+
+
+        if (arrow) {
+
+          arrow.classList.add(
+            'open'
+          );
+
+        }
+
+      }
+
+    }
+
+
+
+    /* =====================================================
+       FILE ROW
+    ===================================================== */
+
+    function generateFileRow(
+      file
+    ) {
+
+
+      return `
+
+        <div class="file-row">
+
+
+          <span class="file-icon">
+
+            📄
+
+          </span>
+
+
+          <a
+            href="${escapeAttribute(
+              file.fileUrl
+            )}"
+
+            target="_blank"
+
+            rel="noopener noreferrer"
+
+            title="${escapeAttribute(
+              file.fileName
+            )}"
+          >
+
+            ${escapeHtml(
+              file.fileName
+            )}
+
+          </a>
+
+
+          <span class="external">
+
+            ↗
+
+          </span>
+
+
+        </div>
+
+      `;
+
+    }
+
+
+
+    /* =====================================================
+       COUNT FILES
+    ===================================================== */
+
+    function countFilesOnly(
+      folder
+    ) {
+
+
+      let total =
+        0;
+
+
+      if (
+        Array.isArray(
+          folder.files
+        )
+      ) {
+
+        total +=
+          folder.files.length;
+
+      }
+
+
+      if (
+        Array.isArray(
+          folder.subfolders
+        )
+      ) {
+
+
+        folder.subfolders.forEach(
+          function (
+            subfolder
+          ) {
+
+            total +=
+              countFilesOnly(
+                subfolder
+              );
+
+          }
+        );
+
+      }
+
+
+      return total;
+
+    }
+
+
+
+    /* =====================================================
+       COUNT SUBFOLDERS
+    ===================================================== */
+
+    function countFoldersOnly(
+      folder
+    ) {
+
+
+      let total =
+        0;
+
+
+      if (
+        Array.isArray(
+          folder.subfolders
+        )
+      ) {
+
+
+        folder.subfolders.forEach(
+          function (
+            subfolder
+          ) {
+
+            total++;
+
+
+            total +=
+              countFoldersOnly(
+                subfolder
+              );
+
+          }
+        );
+
+      }
+
+
+      return total;
+
+    }
+
+
+
+    /* =====================================================
+       SUMMARY
+    ===================================================== */
+
+    function updateSummary(
+      data
+    ) {
+
+
+      const mainFolders =
+        Array.isArray(
+          data.subfolders
+        )
+          ? data.subfolders
+          : [];
+
+
+      let totalFiles =
+        0;
+
+
+      mainFolders.forEach(
+        function (folder) {
+
+          totalFiles +=
+            countFilesOnly(
+              folder
+            );
+
+        }
+      );
+
+
+      document
+        .getElementById(
+          'folderCount'
+        )
+        .textContent =
+        mainFolders.length;
+
+
+      document
+        .getElementById(
+          'fileCount'
+        )
+        .textContent =
+        totalFiles;
+
+    }
+
+
+
+    /* =====================================================
+       SEARCH TEXT
+    ===================================================== */
+
+    function collectSearchText(
+      folder
+    ) {
+
+
+      let text =
+        folder.folderName || '';
+
+
+      if (
+        Array.isArray(
+          folder.files
+        )
+      ) {
+
+
+        folder.files.forEach(
+          function (file) {
+
+            text +=
+              ' ' +
+              (
+                file.fileName ||
+                ''
+              );
+
+          }
+        );
+
+      }
+
+
+      if (
+        Array.isArray(
+          folder.subfolders
+        )
+      ) {
+
+
+        folder.subfolders.forEach(
+          function (
+            subfolder
+          ) {
+
+            text +=
+              ' ' +
+              collectSearchText(
+                subfolder
+              );
+
+          }
+        );
+
+      }
+
+
+      return text.toLowerCase();
+
+    }
+
+
+
+    /* =====================================================
+       SEARCH
+    ===================================================== */
+
+    function searchFolders() {
+
+
+      const keyword =
+        document
+          .getElementById(
+            'searchInput'
+          )
+          .value
+          .trim()
+          .toLowerCase();
+
+
+      const cards =
+        document.querySelectorAll(
+          '.folder-card'
+        );
+
+
+      let visible =
+        0;
+
+
+      cards.forEach(
+        function (card) {
+
+
+          const text =
+            (
+              card.dataset.search ||
+              ''
+            )
+            .toLowerCase();
+
+
+          if (
+            text.includes(
+              keyword
+            )
+          ) {
+
+
+            card.style.display =
+              '';
+
+            visible++;
+
+
+            /*
+              ถ้ามีการ Search
+              เปิด Main folder ให้ทันที
+            */
+
+            if (keyword) {
+
+
+              const content =
+                card.querySelector(
+                  '.main-folder-content'
+                );
+
+
+              const arrow =
+                card.querySelector(
+                  '.main-arrow'
+                );
+
+
+              if (content) {
+
+                content.classList.add(
+                  'open'
+                );
+
+              }
+
+
+              if (arrow) {
+
+                arrow.classList.add(
+                  'open'
+                );
+
+              }
+
+            }
+
+
+          } else {
+
+
+            card.style.display =
+              'none';
+
+          }
+
+        }
+      );
+
+
+      document
+        .getElementById(
+          'noResult'
+        )
+        .style.display =
+
+        visible === 0
+          ? 'block'
+          : 'none';
+
+    }
+
+
+
+    /* =====================================================
+       ESCAPE
+    ===================================================== */
+
+    function escapeHtml(
+      value
+    ) {
+
+
+      return String(
+        value == null
+          ? ''
+          : value
+      )
+
+        .replace(
+          /&/g,
+          '&amp;'
+        )
+
+        .replace(
+          /</g,
+          '&lt;'
+        )
+
+        .replace(
+          />/g,
+          '&gt;'
+        )
+
+        .replace(
+          /"/g,
+          '&quot;'
+        )
+
+        .replace(
+          /'/g,
+          '&#039;'
+        );
+
+    }
+
+
+
+    function escapeAttribute(
+      value
+    ) {
+
+      return escapeHtml(
+        value
+      );
+
+    }
+
+
+
+    /* =====================================================
+       ERROR
+    ===================================================== */
+
+    function handleError(
+      error
+    ) {
+
+
+      clearTimeout(
+        window.loadingTimeout
+      );
+
+
+      document
+        .getElementById(
+          'loadingScreen'
+        )
+        .style.display =
+        'none';
+
+
+      document
+        .getElementById(
+          'folder-structure'
+        )
+        .innerHTML = `
+
+          <div class="error-box">
+
+            ❌ เกิดข้อผิดพลาดในการโหลดข้อมูล
+
+            <br><br>
+
+            ${escapeHtml(
+              error
+            )}
+
+            <br>
+
+            <button
+              class="reload-button"
+              onclick="location.reload()"
+            >
+
+              🔄 โหลดใหม่
+
+            </button>
+
+          </div>
+
+        `;
+
+
+      console.error(
+        error
+      );
+
+    }
+
+
+  </script>
+
+</body>
+
+</html>
